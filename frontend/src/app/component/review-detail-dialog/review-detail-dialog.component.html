@@ -1,0 +1,132 @@
+<div class="detail-wrapper">
+	<div class="detail-hero" [class.no-photo]="!review.imageUrl">
+		<img *ngIf="review.imageUrl" [src]="review.imageUrl" [alt]="review.dishName" />
+		<div class="photo-fallback" *ngIf="!review.imageUrl">
+			<mat-icon>restaurant_menu</mat-icon>
+		</div>
+
+		<button mat-icon-button class="close-btn" (click)="close()" aria-label="Close">
+			<mat-icon>close</mat-icon>
+		</button>
+
+		<div class="hero-badges">
+			<span class="cuisine-chip">{{ review.cuisine }}</span>
+			<span class="price-chip">{{ review.priceRange }}</span>
+		</div>
+	</div>
+
+	<div class="detail-body">
+		<div class="title-row">
+			<div>
+				<h2 class="font-serif dish-title">{{ review.dishName }}</h2>
+				<div class="place-meta">
+					<span class="restaurant-name">
+						<mat-icon>storefront</mat-icon>
+						{{ review.restaurantName }}
+					</span>
+					<span *ngIf="review.location" class="location-item">
+						<mat-icon>location_on</mat-icon>
+						{{ review.location }}
+					</span>
+					<span *ngIf="review.visitedDate" class="date-item">
+						<mat-icon>calendar_today</mat-icon>
+						Visited {{ review.visitedDate }}
+					</span>
+				</div>
+			</div>
+
+			<div class="rating-pill">
+				<mat-icon>star</mat-icon>
+				<span>{{ review.rating }}.0</span>
+			</div>
+		</div>
+
+		<div class="star-row">
+			<mat-icon *ngFor="let s of stars" [class.filled]="s <= review.rating">
+				{{ s <= review.rating ? 'star' : 'star_border' }}
+			</mat-icon>
+		</div>
+
+		<p class="review-text" *ngIf="review.reviewText">{{ review.reviewText }}</p>
+		<p class="review-text muted" *ngIf="!review.reviewText">No review description added yet.</p>
+
+		<div class="action-bar">
+			<div class="left-actions">
+				<button mat-stroked-button type="button" class="pill-btn" (click)="onLike()">
+					<mat-icon class="heart-icon">favorite</mat-icon>
+					<span>{{ review.likeCount || 0 }} Likes</span>
+				</button>
+
+				<button
+					mat-stroked-button
+					type="button"
+					class="pill-btn"
+					[class.favorited]="review.isFavorite"
+					(click)="onToggleFavorite()"
+				>
+					<mat-icon>{{ review.isFavorite ? 'bookmark' : 'bookmark_border' }}</mat-icon>
+					<span>{{ review.isFavorite ? 'Top Pick' : 'Save Pick' }}</span>
+				</button>
+			</div>
+
+			<div class="right-actions">
+				<button mat-stroked-button type="button" class="pill-btn" (click)="onEdit()">
+					<mat-icon>edit</mat-icon>
+					<span>Edit</span>
+				</button>
+				<button mat-stroked-button type="button" class="pill-btn danger-btn" (click)="onDelete()">
+					<mat-icon>delete_outline</mat-icon>
+					<span>Delete</span>
+				</button>
+			</div>
+		</div>
+
+		<!-- Tasting Notes / Comments -->
+		<div class="notes-section">
+			<h3>
+				<mat-icon>rate_review</mat-icon>
+				Tasting Notes ({{ review.comments?.length || 0 }})
+			</h3>
+
+			<form class="note-form" (ngSubmit)="onAddComment()">
+				<input
+					type="text"
+					class="note-input"
+					[(ngModel)]="newComment"
+					name="newComment"
+					placeholder="Add a quick tasting note or pairing tip..."
+				/>
+				<button
+					mat-flat-button
+					type="submit"
+					class="note-submit-btn"
+					[disabled]="!newComment.trim() || addingComment"
+				>
+					Add Note
+				</button>
+			</form>
+
+			<div class="notes-list" *ngIf="review.comments && review.comments.length > 0">
+				<div class="note-item" *ngFor="let c of review.comments">
+					<div class="note-content">
+						<p>{{ c.content }}</p>
+						<span class="note-meta">{{ c.authorName }} &middot; {{ c.createdAt }}</span>
+					</div>
+					<button
+						mat-icon-button
+						type="button"
+						class="delete-note-btn"
+						(click)="onDeleteComment(c.id)"
+						matTooltip="Delete note"
+					>
+						<mat-icon>close</mat-icon>
+					</button>
+				</div>
+			</div>
+
+			<p class="empty-notes" *ngIf="!review.comments || review.comments.length === 0">
+				No tasting notes yet. Add a tip above for next time!
+			</p>
+		</div>
+	</div>
+</div>

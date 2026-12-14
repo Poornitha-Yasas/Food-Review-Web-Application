@@ -12,8 +12,8 @@ public class FileNamingUtil {
     public String nameFile(MultipartFile multipartFile) {
         String originalFileName =
                 StringUtils.cleanPath(Objects.requireNonNull(multipartFile.getOriginalFilename()));
-        Integer fileDotIndex = originalFileName.lastIndexOf('.');
-        String fileExtension = originalFileName.substring(fileDotIndex);
+        int fileDotIndex = originalFileName.lastIndexOf('.');
+        String fileExtension = fileDotIndex >= 0 ? originalFileName.substring(fileDotIndex) : ".jpg";
         return UUID.randomUUID().toString() + fileExtension;
     }
 }

@@ -1,8 +1,8 @@
 package com.kpjunaid.dto;
 
-import com.kpjunaid.annotation.ValidEmail;
-import com.kpjunaid.annotation.ValidPassword;
 import lombok.*;
+
+import javax.validation.constraints.NotBlank;
 
 @Getter
 @Setter
@@ -10,9 +10,10 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 public class LoginDto {
-    @ValidEmail
+    @NotBlank(message = "Username is required")
     private String email;
 
-    @ValidPassword
+    @NotBlank(message = "Password is required")
     private String password;
 }
+

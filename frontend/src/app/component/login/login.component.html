@@ -1,48 +1,84 @@
-<div style=" position: relative; background-color: #E5F9DB; padding-top: 80px; padding-bottom: 140px;">
-<div class="mt-100 me-auto ms-auto pb-5" style="width: 500px; background-color: #E5F9DB;">
-	<mat-card class="mat-elevation-z3">
-		<mat-card-title class="text-center ps-3 pt-5 pe-3">Login To Your Account</mat-card-title>
+<div class="login-page">
+	<div class="login-shell">
+		<div class="login-showcase">
+			<img
+				src="/assets/images/food/burger.jpg"
+				alt="Featured dish"
+				class="showcase-photo"
+			/>
+			<div class="showcase-overlay">
+				<span class="showcase-pill">
+					<mat-icon>star</mat-icon> Curated Dish Journal
+				</span>
+				<h2 class="font-serif">Every great meal deserves a review.</h2>
+				<p>Rate dishes, save favorite spots, upload food photography, and keep tasting notes in one simple place.</p>
+			</div>
+		</div>
 
-		<mat-card-content class="p-4">
+		<div class="login-panel">
+			<div class="login-head">
+				<div class="login-badge">
+					<mat-icon>restaurant</mat-icon>
+				</div>
+				<h1 class="font-serif">Admin Sign In</h1>
+				<p>Sign in to manage your CraveLog food reviews.</p>
+			</div>
+
 			<form [formGroup]="loginFormGroup" (ngSubmit)="handleLogin()">
-				<mat-form-field class="w-100 pb-2" appearance="outline">
-					<mat-label>Email</mat-label>
-					<input type="text" matInput formControlName="email" placeholder="Ex. johndoe@example.com">
+				<mat-form-field class="w-100 mb-2" appearance="outline">
+					<mat-label>Username</mat-label>
+					<mat-icon matPrefix class="input-icon">person_outline</mat-icon>
+					<input
+						type="text"
+						matInput
+						formControlName="email"
+						placeholder="admin"
+						autocomplete="username"
+					/>
 					<mat-error *ngIf="email.hasError('required')">
-						Email is <b>required</b>
-					</mat-error>
-					<mat-error *ngIf="email.hasError('email') || email.hasError('serverError')">
-						Please, enter a valid email address
+						Username is required
 					</mat-error>
 				</mat-form-field>
 
-				<mat-form-field class="w-100 pb-2" appearance="outline">
+				<mat-form-field class="w-100 mb-3" appearance="outline">
 					<mat-label>Password</mat-label>
-					<input type="password" matInput formControlName="password" placeholder="*************">
+					<mat-icon matPrefix class="input-icon">lock_outline</mat-icon>
+					<input
+						[type]="hidePassword ? 'password' : 'text'"
+						matInput
+						formControlName="password"
+						placeholder="Enter password"
+						autocomplete="current-password"
+					/>
+					<button
+						mat-icon-button
+						matSuffix
+						type="button"
+						(click)="hidePassword = !hidePassword"
+						aria-label="Toggle password visibility"
+					>
+						<mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+					</button>
 					<mat-error *ngIf="password.hasError('required')">
-						Password is <b>required</b>
-					</mat-error>
-					<mat-error *ngIf="password.hasError('minlength', 'maxlength')">
-						Password must be 6 to 32 characters long
-					</mat-error>
-					<mat-error *ngIf="password.hasError('serverError')">
-						Password has to be alpha numeric and must include uppercase, lowercase, and special characters
+						Password is required
 					</mat-error>
 				</mat-form-field>
 
-				<a class="d-inline-block text-secondary text-decoration-none cursor-pointer mt-3" (click)="openForgotPasswordDialog($event)">
-					Forgot Password?
-				</a>
-
-				<mat-card-actions align="end" style="margin-top: -35px; padding-right: 8px;">
-					<button mat-raised-button color="primary" type="submit" style="background-color: green;">Login</button>
-				</mat-card-actions>
+				<button
+					mat-flat-button
+					type="submit"
+					class="w-100 submit-btn"
+					[disabled]="submittingForm"
+				>
+					{{ submittingForm ? 'Signing in...' : 'Sign In to CraveLog' }}
+				</button>
 			</form>
-		</mat-card-content>
 
-		<mat-card-footer *ngIf="submittingForm == true">
-			<mat-progress-bar mode="indeterminate"></mat-progress-bar>
-		</mat-card-footer>
-	</mat-card>
-</div>
+			<mat-progress-bar
+				*ngIf="submittingForm"
+				mode="indeterminate"
+				class="mt-3"
+			></mat-progress-bar>
+		</div>
+	</div>
 </div>

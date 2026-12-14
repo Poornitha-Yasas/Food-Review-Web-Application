@@ -1,0 +1,79 @@
+<main class="home">
+	<section class="hero">
+		<div>
+			<span class="eyebrow">Your Food Journal</span>
+			<h1 class="font-serif">Taste. Rate. Remember.</h1>
+			<p>Keep track of every dish worth talking about.</p>
+		</div>
+		<button mat-flat-button class="hero-btn" (click)="openCreate()">
+			<mat-icon>add</mat-icon> Write Review
+		</button>
+	</section>
+
+	<section class="stats" *ngIf="stats">
+		<div class="stat"><mat-icon>menu_book</mat-icon><div><strong>{{ stats.totalReviews }}</strong><span>Reviews</span></div></div>
+		<div class="stat"><mat-icon class="amber">star</mat-icon><div><strong>{{ stats.averageRating }}</strong><span>Avg Rating</span></div></div>
+		<div class="stat"><mat-icon class="red">favorite</mat-icon><div><strong>{{ stats.totalLikes }}</strong><span>Likes</span></div></div>
+		<div class="stat"><mat-icon class="green">bookmark</mat-icon><div><strong>{{ stats.favoriteCount }}</strong><span>Top Picks</span></div></div>
+		<div class="stat"><mat-icon>public</mat-icon><div><strong>{{ stats.topCuisine }}</strong><span>Top Cuisine</span></div></div>
+	</section>
+
+	<section class="toolbar">
+		<div class="search-box">
+			<mat-icon>search</mat-icon>
+			<input type="text" placeholder="Search dishes, restaurants, places..." [(ngModel)]="search" (ngModelChange)="onSearchChange()" />
+			<button *ngIf="search" class="clear" (click)="search=''; load()"><mat-icon>close</mat-icon></button>
+		</div>
+		<select [(ngModel)]="minRating" (change)="load()">
+			<option [ngValue]="0">Any rating</option>
+			<option [ngValue]="5">5 stars</option>
+			<option [ngValue]="4">4+ stars</option>
+			<option [ngValue]="3">3+ stars</option>
+		</select>
+		<select [(ngModel)]="sort" (change)="load()">
+			<option value="newest">Newest</option>
+			<option value="highest">Highest rated</option>
+			<option value="likes">Most liked</option>
+		</select>
+		<button class="fav-toggle" [class.on]="favoritesOnly" (click)="favoritesOnly=!favoritesOnly; load()">
+			<mat-icon>{{ favoritesOnly ? 'bookmark' : 'bookmark_border' }}</mat-icon> Top Picks
+		</button>
+	</section>
+
+	<div class="chips">
+		<button *ngFor="let c of cuisines" class="chip" [class.active]="cuisine === c" (click)="cuisine = c; load()">{{ c }}</button>
+	</div>
+
+	<div class="loading" *ngIf="loading"><mat-spinner diameter="36"></mat-spinner></div>
+
+	<section class="grid" *ngIf="!loading && reviews.length">
+		<article class="card" *ngFor="let r of reviews" (click)="openDetail(r)">
+			<div class="photo">
+				<img *ngIf="r.imageUrl" [src]="r.imageUrl" [alt]="r.dishName" loading="lazy" />
+				<div class="no-photo" *ngIf="!r.imageUrl"><mat-icon>restaurant_menu</mat-icon></div>
+				<span class="rating"><mat-icon>star</mat-icon>{{ r.rating }}</span>
+				<button class="fav" [class.on]="r.isFavorite" (click)="toggleFavorite(r, $event)" matTooltip="Top Pick">
+					<mat-icon>{{ r.isFavorite ? 'bookmark' : 'bookmark_border' }}</mat-icon>
+				</button>
+			</div>
+			<div class="body">
+				<div class="tags"><span>{{ r.cuisine }}</span><span class="price">{{ r.priceRange }}</span></div>
+				<h3 class="font-serif">{{ r.dishName }}</h3>
+				<p class="place"><mat-icon>storefront</mat-icon>{{ r.restaurantName }}<ng-container *ngIf="r.location"> · {{ r.location }}</ng-container></p>
+				<p class="text">{{ r.reviewText }}</p>
+				<div class="foot">
+					<button class="like" (click)="like(r, $event)"><mat-icon>favorite</mat-icon>{{ r.likeCount }}</button>
+					<span><mat-icon>chat_bubble_outline</mat-icon>{{ r.comments?.length || 0 }}</span>
+					<span class="date">{{ r.visitedDate }}</span>
+				</div>
+			</div>
+		</article>
+	</section>
+
+	<div class="empty" *ngIf="!loading && !reviews.length">
+		<mat-icon>ramen_dining</mat-icon>
+		<h3 class="font-serif">No reviews found</h3>
+		<p>Try changing filters, or write your first review.</p>
+		<button mat-flat-button class="hero-btn" (click)="openCreate()">Write Review</button>
+	</div>
+</main>

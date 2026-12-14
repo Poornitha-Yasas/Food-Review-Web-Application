@@ -1,0 +1,164 @@
+<div class="dialog-wrapper">
+	<div class="dialog-header">
+		<div>
+			<h2 class="font-serif">{{ isEditMode ? 'Edit Food Review' : 'Write a Food Review' }}</h2>
+			<p>{{ isEditMode ? 'Update dish details, rating, or tasting notes.' : 'Log a dish you tried with rating, photo, and notes.' }}</p>
+		</div>
+		<button mat-icon-button type="button" (click)="close()" aria-label="Close">
+			<mat-icon>close</mat-icon>
+		</button>
+	</div>
+
+	<form [formGroup]="reviewForm" (ngSubmit)="onSubmit()" class="dialog-body">
+		<!-- Interactive Star Rating -->
+		<div class="rating-section">
+			<label class="section-label">Your Rating *</label>
+			<div class="star-picker">
+				<button
+					type="button"
+					class="star-btn"
+					*ngFor="let star of stars"
+					(click)="setRating(star)"
+					(mouseenter)="hoveredStar = star"
+					(mouseleave)="hoveredStar = 0"
+					[attr.aria-label]="'Rate ' + star + ' stars'"
+				>
+					<mat-icon [class.active]="star <= (hoveredStar || selectedRating)">
+						{{ star <= (hoveredStar || selectedRating) ? 'star' : 'star_border' }}
+					</mat-icon>
+				</button>
+				<span class="rating-text">
+					<strong>{{ hoveredStar || selectedRating }}/5</strong>
+					&middot; {{ getRatingLabel(hoveredStar || selectedRating) }}
+				</span>
+			</div>
+		</div>
+
+		<!-- Dish & Restaurant -->
+		<div class="form-grid-2">
+			<mat-form-field appearance="outline">
+				<mat-label>Dish Name *</mat-label>
+				<input matInput formControlName="dishName" placeholder="e.g. Truffle Smash Burger" />
+				<mat-error *ngIf="reviewForm.get('dishName')?.hasError('required')">
+					Dish name is required
+				</mat-error>
+			</mat-form-field>
+
+			<mat-form-field appearance="outline">
+				<mat-label>Restaurant / Place *</mat-label>
+				<input matInput formControlName="restaurantName" placeholder="e.g. Ember & Oak Kitchen" />
+				<mat-error *ngIf="reviewForm.get('restaurantName')?.hasError('required')">
+					Restaurant name is required
+				</mat-error>
+			</mat-form-field>
+		</div>
+
+		<!-- Cuisine & Price Range -->
+		<div class="form-grid-2">
+			<mat-form-field appearance="outline">
+				<mat-label>Cuisine Category</mat-label>
+				<mat-select formControlName="cuisine">
+					<mat-option *ngFor="let item of cuisineOptions" [value]="item">
+						{{ item }}
+					</mat-option>
+				</mat-select>
+			</mat-form-field>
+
+			<div class="price-field">
+				<label class="section-label">Price Range</label>
+				<div class="price-segment">
+					<button
+						type="button"
+						*ngFor="let p of priceOptions"
+						class="price-btn"
+						[class.selected]="reviewForm.get('priceRange')?.value === p.value"
+						(click)="setPriceRange(p.value)"
+					>
+						{{ p.label }}
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- Location & Visited Date -->
+		<div class="form-grid-2">
+			<mat-form-field appearance="outline">
+				<mat-label>Location / Neighborhood</mat-label>
+				<mat-icon matPrefix class="muted-icon">location_on</mat-icon>
+				<input matInput formControlName="location" placeholder="e.g. Colombo 07" />
+			</mat-form-field>
+
+			<mat-form-field appearance="outline">
+				<mat-label>Date Visited</mat-label>
+				<input matInput type="date" formControlName="visitedDate" />
+			</mat-form-field>
+		</div>
+
+		<!-- Photo Upload -->
+		<div class="photo-section">
+			<label class="section-label">Food Photo</label>
+			<div class="photo-row">
+				<div class="photo-preview" *ngIf="previewUrl">
+					<img [src]="previewUrl" alt="Dish preview" />
+					<button
+						type="button"
+						class="remove-photo-btn"
+						(click)="clearPhoto()"
+						matTooltip="Remove photo"
+					>
+						<mat-icon>close</mat-icon>
+					</button>
+				</div>
+
+				<div class="photo-controls">
+					<label class="upload-dropzone">
+						<input
+							type="file"
+							accept="image/*"
+							hidden
+							(change)="onFileSelected($event)"
+						/>
+						<mat-icon>add_a_photo</mat-icon>
+						<span>{{ selectedFile ? selectedFile.name : 'Upload a food photo (JPG, PNG)' }}</span>
+					</label>
+
+					<mat-form-field appearance="outline" class="url-input">
+						<mat-label>Or paste an image URL</mat-label>
+						<input
+							matInput
+							formControlName="imageUrl"
+							placeholder="https://..."
+							(input)="onImageUrlInput()"
+						/>
+					</mat-form-field>
+				</div>
+			</div>
+		</div>
+
+		<!-- Review Notes -->
+		<mat-form-field appearance="outline" class="w-100">
+			<mat-label>Your Review &amp; Tasting Notes</mat-label>
+			<textarea
+				matInput
+				rows="4"
+				formControlName="reviewText"
+				placeholder="How was the flavor, texture, portion size, and atmosphere?"
+			></textarea>
+		</mat-form-field>
+
+		<div class="dialog-footer">
+			<button mat-stroked-button type="button" class="cancel-btn" (click)="close()">
+				Cancel
+			</button>
+			<button
+				mat-flat-button
+				type="submit"
+				class="save-btn"
+				[disabled]="submitting"
+			>
+				<mat-icon>{{ isEditMode ? 'check' : 'publish' }}</mat-icon>
+				<span>{{ submitting ? 'Saving...' : (isEditMode ? 'Save Changes' : 'Publish Review') }}</span>
+			</button>
+		</div>
+	</form>
+</div>
