@@ -45,7 +45,7 @@ public class CustomExceptionHandler {
 
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<ErrorResponse> handleStatus(ResponseStatusException e) {
-        return build(e.getStatus(), e.getReason(), null);
+        return build(HttpStatus.valueOf(e.getStatusCode().value()), e.getReason(), null);
     }
 
     @ExceptionHandler({BadCredentialsException.class, AuthenticationServiceException.class, DisabledException.class})
